@@ -1,44 +1,19 @@
 class Solution {
+    vector<string> res;
+    string cur;
+    const vector<string> mp = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+    void go(const string& d, int i) {
+        if (i == (int)d.size()) { res.push_back(cur); return; }
+        for (char c : mp[d[i] - '0']) {
+            cur.push_back(c);
+            go(d, i + 1);
+            cur.pop_back();
+        }
+    }
 public:
-    vector<string> letterCombinations(string digits) {
-        if (digits.empty()) return {};
-
-        static constexpr array<const char*, 10> keypad = {
-            "",     // 0
-            "",     // 1
-            "abc",  // 2
-            "def",  // 3
-            "ghi",  // 4
-            "jkl",  // 5
-            "mno",  // 6
-            "pqrs", // 7
-            "tuv",  // 8
-            "wxyz"  // 9
-        };
-
-        size_t total = 1;
-        for (char d : digits) {
-            total *= (d == '7' || d == '9') ? 4 : 3;
-        }
-
-        vector<string> ans;
-        ans.reserve(total);
-        ans.emplace_back("");
-
-        for (char d : digits) {
-            const char* letters = keypad[d - '0'];
-            vector<string> next;
-            next.reserve(ans.size() * ((d == '7' || d == '9') ? 4 : 3));
-
-            for (const string& prefix : ans) {
-                for (const char* p = letters; *p != '\0'; ++p) {
-                    next.push_back(prefix + *p);
-                }
-            }
-
-            ans = std::move(next);
-        }
-
-        return ans;
+    vector<string> letterCombinations(string d) {
+        if (d.empty()) return {};
+        go(d, 0);
+        return res;
     }
 };
