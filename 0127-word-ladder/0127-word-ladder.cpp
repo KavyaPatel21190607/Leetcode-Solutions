@@ -1,55 +1,28 @@
 class Solution {
 public:
-    int ladderLength(string beginWord, string endWord, vector<string>& wordList) {
-        unordered_set<string> dict(wordList.begin(), wordList.end());
-        if (dict.find(endWord) == dict.end()) {
-            return 0;
-        }
-
-        unordered_set<string> frontSet{beginWord};
-        unordered_set<string> backSet{endWord};
-        dict.erase(endWord);
-
+    int ladderLength(string begin, string end, vector<string>& wl) {
+        unordered_set<string> dict(wl.begin(), wl.end());
+        if (!dict.count(end)) return 0;
+        queue<string> q;
+        q.push(begin);
+        dict.erase(begin);
         int steps = 1;
-
-        while (!frontSet.empty() && !backSet.empty()) {
-            // Always expand the smaller frontier to minimize branching
-            if (frontSet.size() > backSet.size()) {
-                swap(frontSet, backSet);
-            }
-
-            unordered_set<string> nextFront;
-            nextFront.reserve(frontSet.size() * 2);
-
-            for (const string& word : frontSet) {
-                string candidate = word;
-                const int len = static_cast<int>(candidate.size());
-
-                for (int i = 0; i < len; ++i) {
-                    const char orig = candidate[i];
-                    for (char ch = 'a'; ch <= 'z'; ++ch) {
-                        if (ch == orig) {
-                            continue;
-                        }
-                        candidate[i] = ch;
-
-                        if (backSet.find(candidate) != backSet.end()) {
-                            return steps + 1;
-                        }
-
-                        if (dict.find(candidate) != dict.end()) {
-                            nextFront.insert(candidate);
-                            dict.erase(candidate);
-                        }
+        while (!q.empty()) {
+            int sz = q.size();
+            while (sz--) {
+                string s = q.front(); q.pop();
+                if (s == end) return steps;
+                for (int i = 0; i < (int)s.size(); i++) {
+                    char o = s[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        s[i] = c;
+                        if (dict.count(s)) { dict.erase(s); q.push(s); }
                     }
-                    candidate[i] = orig;
+                    s[i] = o;
                 }
             }
-
-            frontSet = std::move(nextFront);
-            ++steps;
+            steps++;
         }
-
         return 0;
     }
 };
